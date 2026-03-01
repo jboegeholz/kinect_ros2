@@ -35,8 +35,12 @@ KinectRosComponent::KinectRosComponent(const rclcpp::NodeOptions & options)
   depth_info_ = depth_info_manager_->getCameraInfo();
   depth_info_.header.frame_id = "kinect_depth";
 
-  depth_pub_ = image_transport::create_camera_publisher(this, "depth/image_raw");
-  rgb_pub_ = image_transport::create_camera_publisher(this, "image_raw");
+  depth_pub_ = create_publisher<sensor_msgs::msg::Image>("depth/image_raw", rclcpp::SensorDataQoS());
+  rgb_pub_ = create_publisher<sensor_msgs::msg::Image>("image_raw", rclcpp::SensorDataQoS());
+  depth_info_pub_ = create_publisher<sensor_msgs::msg::CameraInfo>(
+    "depth/camera_info", rclcpp::SensorDataQoS());
+  rgb_info_pub_ = create_publisher<sensor_msgs::msg::CameraInfo>(
+    "camera_info", rclcpp::SensorDataQoS());
 
   int ret = freenect_init(&fn_ctx_, NULL);
   if (ret < 0) {
@@ -137,32 +141,27 @@ void KinectRosComponent::rgb_cb(freenect_device * dev, void * rgb_ptr, uint32_t 
 void KinectRosComponent::timer_callback()
 {
   freenect_process_events(fn_ctx_);
-  auto header = std_msgs::msg::Header();
-  header.frame_id = "kinect_depth";
-
   auto stamp = now();
-  header.stamp = stamp;
-  depth_info_.header.stamp = stamp;
 
   if (_depth_flag) {
-    //convert 16bit to 8bit mono
-    // cv::Mat depth_8UC1(_depth_image, CV_16UC1);
-    // depth_8UC1.convertTo(depth_8UC1, CV_8UC1);
-
+    auto header = std_msgs::msg::Header();
+    header.frame_id = "kinect_depth";
+    header.stamp = stamp;
     auto msg = cv_bridge::CvImage(header, "16UC1", _depth_image).toImageMsg();
-    depth_pub_.publish(*msg, depth_info_);
-
-    // cv::imshow("Depth", _depth_image);
-    // cv::waitKey(1);
+    depth_pub_->publish(*msg);
+    depth_info_.header.stamp = stamp;
+    depth_info_pub_->publish(depth_info_);
     _depth_flag = false;
   }
 
   if (_rgb_flag) {
-    auto msg = cv_bridge::CvImage(std_msgs::msg::Header(), "rgb8", _rgb_image).toImageMsg();
-    rgb_pub_.publish(*msg, rgb_info_);
-
-    // cv::imshow("RGB", _rgb_image);
-    // cv::waitKey(1);
+    auto header = std_msgs::msg::Header();
+    header.frame_id = "kinect_rgb";
+    header.stamp = stamp;
+    auto msg = cv_bridge::CvImage(header, "rgb8", _rgb_image).toImageMsg();
+    rgb_pub_->publish(*msg);
+    rgb_info_.header.stamp = stamp;
+    rgb_info_pub_->publish(rgb_info_);
     _rgb_flag = false;
   }
 }
