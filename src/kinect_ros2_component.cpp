@@ -35,12 +35,14 @@ KinectRosComponent::KinectRosComponent(const rclcpp::NodeOptions & options)
   depth_info_ = depth_info_manager_->getCameraInfo();
   depth_info_.header.frame_id = "kinect_depth";
 
-  depth_pub_ = create_publisher<sensor_msgs::msg::Image>("depth/image_raw", rclcpp::SensorDataQoS());
-  rgb_pub_ = create_publisher<sensor_msgs::msg::Image>("image_raw", rclcpp::SensorDataQoS());
+  depth_pub_ = create_publisher<sensor_msgs::msg::Image>(
+    "depth/image_raw", rclcpp::SystemDefaultsQoS());
+  rgb_pub_ = create_publisher<sensor_msgs::msg::Image>(
+    "image_raw", rclcpp::SystemDefaultsQoS());
   depth_info_pub_ = create_publisher<sensor_msgs::msg::CameraInfo>(
-    "depth/camera_info", rclcpp::SensorDataQoS());
+    "depth/camera_info", rclcpp::SystemDefaultsQoS());
   rgb_info_pub_ = create_publisher<sensor_msgs::msg::CameraInfo>(
-    "camera_info", rclcpp::SensorDataQoS());
+    "camera_info", rclcpp::SystemDefaultsQoS());
 
   int ret = freenect_init(&fn_ctx_, NULL);
   if (ret < 0) {
