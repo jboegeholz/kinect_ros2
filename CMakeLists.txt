@@ -21,7 +21,6 @@ find_package(sensor_msgs REQUIRED)
 
 find_package(cv_bridge REQUIRED)
 find_package(image_transport REQUIRED)
-find_package(depth_image_proc REQUIRED)
 find_package(camera_info_manager REQUIRED)
 
 add_library(kinect_ros2_component SHARED src/kinect_ros2_component.cpp)
@@ -46,7 +45,7 @@ add_executable(kinect_ros2_node
 target_link_libraries(kinect_ros2_node
   kinect_ros2_component)
 ament_target_dependencies(kinect_ros2_node
-  "rclcpp")
+  rclcpp)
 
 install(TARGETS
   kinect_ros2_component
